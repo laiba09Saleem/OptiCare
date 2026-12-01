@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:7860";
+  import.meta.env.VITE_API_URL || "https://opticare-production.up.railway.app";
 
 export function ensureHttpsUrl(url: string): string {
   // Keep localhost / 127.0.0.1 on HTTP for local development
