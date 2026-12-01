@@ -8,13 +8,21 @@ from ..routes import auth, patients, reports, profile, schedule, debug, patient_
 def create_app() -> FastAPI:
     app = FastAPI(title="OptiCare Hospital Platform API")
 
-    frontend_url = os.getenv("FRONTEND_URL", "").strip()
-    allow_origins = [frontend_url] if frontend_url else ["*"]
+    # Live Vercel frontend + local dev origins
+    allow_origins = [
+        "https://opti-care-qwzc.vercel.app",
+        "http://localhost:5173",
+        "http://localhost:8080",
+        "http://localhost:3000",
+    ]
+    extra_origin = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+    if extra_origin and extra_origin not in allow_origins:
+        allow_origins.append(extra_origin)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allow_origins,
-        allow_credentials=bool(frontend_url),
+        allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
