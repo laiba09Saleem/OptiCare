@@ -7,19 +7,91 @@ from typing import List
 from ..core.deps import require_roles
 from ..db.database import get_db
 from ..db import storage
-from ..db.models import Profile, Hospital
+from ..db.models import (
+    Profile,
+    Hospital,
+    Bed,
+    Admission,
+    Prescription,
+    MedicationLog,
+    EmergencyAlert,
+    MedicalReport as MedicalReportModel,
+)
 from ..schemas.reports import MedicalReport, PatientTimeline
 
 router = APIRouter()
 REPORTS_BUCKET = os.getenv("SUPABASE_REPORTS_BUCKET", "reports")
 
 @router.get("/reports")
-def list_reports(_user: Profile = Depends(require_roles("doctor", "nurse"))):
-    return [
-        {"id": "R-1001", "title": "Daily Vitals Summary", "author": "Dr. Khan", "type": "Clinical", "date": "2026-04-28"},
-        {"id": "R-1002", "title": "Critical Alert — Bed 07B", "author": "Dr. Iqbal", "type": "Emergency", "date": "2026-04-28"},
-        {"id": "R-1003", "title": "Weekly Ward Performance", "author": "Admin", "type": "Admin", "date": "2026-04-27"},
+def list_reports(
+    db: Session = Depends(get_db),
+    current_user: Profile = Depends(require_roles("doctor", "nurse"))
+):
+    from datetime import datetime
+    total_patients = db.query(Profile).filter(Profile.role == "patient").count()
+    critical_patients = db.query(Profile).filter(
+        Profile.role == "patient",
+        Profile.clinical_status.ilike("critical")
+    ).count()
+    total_beds = db.query(Bed).count()
+    occupied_beds = db.query(Bed).filter(Bed.is_occupied == True).count()
+    active_rx = db.query(Prescription).filter(Prescription.is_active == True).count()
+    active_alerts = db.query(EmergencyAlert).filter(EmergencyAlert.status == "active").count()
+
+    total_med_logs = db.query(MedicationLog).count()
+    given_med_logs = db.query(MedicationLog).filter(MedicationLog.status == "given").count()
+    compliance_pct = round((given_med_logs / total_med_logs) * 100, 1) if total_med_logs > 0 else 100.0
+    occupancy_pct = round((occupied_beds / total_beds) * 100, 1) if total_beds > 0 else 0.0
+
+    today_str = datetime.now().strftime("%Y-%m-%d")
+
+    live_reports = [
+        {
+            "id": "LIVE-CENSUS",
+            "title": f"Hospital Census & Bed Occupancy ({occupied_beds}/{total_beds} Beds Occupied)",
+            "author": current_user.full_name,
+            "type": "Administrative",
+            "date": today_str,
+            "summary": f"Total Patients: {total_patients} | Bed Occupancy: {occupancy_pct}% ({occupied_beds}/{total_beds}) | Active Prescriptions: {active_rx}",
+        },
+        {
+            "id": "LIVE-TRIAGE",
+            "title": f"Critical Triage & Emergency Alerts ({critical_patients} Critical, {active_alerts} Active SOS)",
+            "author": "Clinical Triage System",
+            "type": "Emergency",
+            "date": today_str,
+            "summary": f"Critical Patients Monitored: {critical_patients} | Unresolved Emergency Alerts: {active_alerts}",
+        },
+        {
+            "id": "LIVE-EMAR",
+            "title": f"Medication Administration Compliance ({compliance_pct}%)",
+            "author": "Pharmacy & Nursing E-MAR",
+            "type": "Clinical",
+            "date": today_str,
+            "summary": f"Total Doses Logged: {total_med_logs} | Administered On-Time: {given_med_logs} | Active Rx: {active_rx}",
+        },
     ]
+
+    # Append actual uploaded medical reports from DB
+    db_reports = (
+        db.query(MedicalReportModel, Profile.full_name)
+        .outerjoin(Profile, MedicalReportModel.patient_id == Profile.id)
+        .order_by(MedicalReportModel.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    for rep, pt_name in db_reports:
+        live_reports.append({
+            "id": str(rep.id)[:8].upper(),
+            "title": f"{rep.medical_details or 'Diagnostic Report'} — {pt_name or 'Patient'}",
+            "author": "Attending Physician",
+            "type": "Clinical",
+            "date": rep.created_at.strftime("%Y-%m-%d") if rep.created_at else today_str,
+            "file_url": rep.file_url,
+            "summary": f"Patient: {pt_name or 'N/A'} | Record ID: {rep.id}",
+        })
+
+    return live_reports
 
 @router.post("/medical-reports", response_model=MedicalReport)
 async def upload_medical_report(

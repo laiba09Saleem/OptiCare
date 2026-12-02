@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard.tsx";
 import Patients from "./pages/Patients.tsx";
 import Reports from "./pages/Reports.tsx";
 import DoctorProfile from "./pages/DoctorProfile.tsx";
+import Schedule from "./pages/Schedule.tsx";
 import PatientPortal from "./pages/PatientPortal.tsx";
 import NurseWard from "./pages/NurseWard.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
@@ -58,8 +59,16 @@ const App = () => (
             <Route
               path="/reports"
               element={
-                <ProtectedRoute allowedRoles={["doctor", "admin"]}>
+                <ProtectedRoute allowedRoles={["doctor", "nurse", "admin"]}>
                   <Reports />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/schedule"
+              element={
+                <ProtectedRoute allowedRoles={["doctor", "nurse", "admin"]}>
+                  <Schedule />
                 </ProtectedRoute>
               }
             />

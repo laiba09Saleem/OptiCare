@@ -29,6 +29,7 @@ export const Navbar = () => {
       return [
         { to: "/ward", label: "Ward & MAR Station" },
         { to: "/patients", label: "Patient Directory" },
+        { to: "/schedule", label: "My Schedule" },
       ];
     }
     if (role === "admin") {
@@ -37,12 +38,14 @@ export const Navbar = () => {
         { to: "/dashboard", label: "Doctor Dashboard" },
         { to: "/ward", label: "Ward Management" },
         { to: "/patients", label: "Patients" },
+        { to: "/reports", label: "Reports" },
       ];
     }
     // Default Doctor
     return [
       { to: "/dashboard", label: "Clinical Dashboard" },
       { to: "/patients", label: "Patients & Rx" },
+      { to: "/schedule", label: "Schedule & Appts" },
       { to: "/reports", label: "Medical Reports" },
     ];
   };
@@ -141,14 +144,12 @@ export const Navbar = () => {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
 
-              {role !== "patient" && (
-                <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-2.5 py-2">
-                  <Link to="/profile" className="flex items-center w-full">
-                    <User className="mr-2.5 h-4 w-4 text-brand" />
-                    <span>My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-2.5 py-2">
+                <Link to="/profile" className="flex items-center w-full">
+                  <User className="mr-2.5 h-4 w-4 text-brand" />
+                  <span>My Profile &amp; Security</span>
+                </Link>
+              </DropdownMenuItem>
 
               <DropdownMenuItem
                 onClick={() => {

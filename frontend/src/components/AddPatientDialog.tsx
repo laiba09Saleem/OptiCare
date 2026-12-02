@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -6,8 +6,15 @@ import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { patientsService } from "@/services/patientsService";
+import { apiFetch } from "@/services/api";
 import { toast } from "sonner";
 import { PlusCircle, UserPlus, HeartPulse } from "lucide-react";
+
+interface AvailableBed {
+  id: string;
+  bed_number: string;
+  ward_name: string;
+}
 
 interface AddPatientDialogProps {
   onSuccess: () => void;
@@ -16,6 +23,15 @@ interface AddPatientDialogProps {
 const AddPatientDialog: React.FC<AddPatientDialogProps> = ({ onSuccess }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [availableBeds, setAvailableBeds] = useState<AvailableBed[]>([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      apiFetch<AvailableBed[]>("/patients/beds/available")
+        .then(setAvailableBeds)
+        .catch(() => setAvailableBeds([]));
+    }
+  }, [isOpen]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -151,13 +167,22 @@ const AddPatientDialog: React.FC<AddPatientDialogProps> = ({ onSuccess }) => {
 
           <div className="space-y-2">
             <Label htmlFor="bed">Assigned Bed / Room</Label>
-            <Input
-              id="bed"
-              value={formData.bed}
-              onChange={(e) => setFormData({ ...formData, bed: e.target.value })}
-              placeholder="e.g. Bed-104 or Virtual-Ward-01"
-              className="rounded-xl"
-            />
+            <Select
+              value={formData.bed || "Unassigned"}
+              onValueChange={(val) => setFormData({ ...formData, bed: val })}
+            >
+              <SelectTrigger id="bed" className="rounded-xl">
+                <SelectValue placeholder="Select an available bed" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Unassigned">Virtual Ward / Unassigned</SelectItem>
+                {availableBeds.map((b) => (
+                  <SelectItem key={b.id} value={b.bed_number}>
+                    {b.bed_number} — {b.ward_name} (Available)
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Initial Vitals Section */}

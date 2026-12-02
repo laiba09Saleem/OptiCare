@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import ReportViewerModal from "./ReportViewerModal";
 import PrescriptionDialog from "./PrescriptionDialog";
+import DischargeInvoiceDialog from "./DischargeInvoiceDialog";
 
 interface PatientDetailsSheetProps {
   patient: any | null;
@@ -291,6 +292,12 @@ const PatientDetailsSheet: React.FC<PatientDetailsSheetProps> = ({ patient, isOp
               <span className="text-[10px] font-black uppercase text-zinc-400 tracking-widest">Medical Management</span>
             </div>
             <div className="flex items-center gap-2">
+              <DischargeInvoiceDialog
+                patient={patient}
+                prescriptionsCount={prescriptions?.length || 0}
+                onConfirmDischarge={() => dischargeMutation.mutate()}
+                isDischarging={dischargeMutation.isPending}
+              />
               <Button size="sm" variant="outline" className="h-8 rounded-lg border-brand/20 text-brand font-bold" onClick={handleEditClick}>
                 <Pencil className="h-3.5 w-3.5 mr-1.5" /> Edit Profile
               </Button>

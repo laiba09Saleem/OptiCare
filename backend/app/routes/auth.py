@@ -10,7 +10,13 @@ from ..core.deps import (
 )
 from ..db.database import get_db 
 from ..db.models import Profile, Hospital
-from ..schemas.auth import LoginRequest, LoginResponse, RegisterRequest, UserProfileResponse
+from ..schemas.auth import (
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    UserProfileResponse,
+    ChangePasswordRequest,
+)
 
 router = APIRouter()
 
@@ -143,3 +149,25 @@ def get_me(profile: Profile = Depends(get_current_profile)):
         avatar_url=profile.avatar_url,
         hospital_id=str(profile.hospital_id) if profile.hospital_id else None
     )
+
+
+@router.post("/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    profile: Profile = Depends(get_current_profile),
+    db: Session = Depends(get_db)
+):
+    if not profile.password_hash or not verify_password(payload.current_password, profile.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect"
+        )
+    if len(payload.new_password) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be at least 6 characters"
+        )
+
+    profile.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"status": "success", "message": "Password updated successfully"}

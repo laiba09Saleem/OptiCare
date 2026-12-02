@@ -37,3 +37,9 @@ class LoginResponse(BaseModel):
     role: str
     department: Optional[str] = "General"
     hospital_id: Optional[str] = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+

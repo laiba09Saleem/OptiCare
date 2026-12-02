@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import ChangePasswordCard from "@/components/ChangePasswordCard";
 
 /* ─── Sub-components (Hoisted) ─── */
 function Skeleton() {
@@ -535,6 +536,10 @@ const DoctorProfile = () => {
                                     <p className="text-xs text-white/80 font-medium leading-relaxed relative z-10">You are using the professional dashboard tier. All medical records are encrypted.</p>
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="mt-8">
+                            <ChangePasswordCard />
                         </div>
                     </TabsContent>
 

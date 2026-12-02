@@ -49,6 +49,23 @@ def list_active_patients(
         return {"patients": get_active_patients(db, ward_name)}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database Error: {str(e)}")
+
+
+@router.get("/beds/available")
+def list_available_beds(
+    db: Session = Depends(get_db),
+    _user: Profile = Depends(require_roles("doctor", "nurse"))
+):
+    from ..db.models import Bed
+    beds = db.query(Bed).filter(Bed.is_occupied == False).order_by(Bed.ward_name, Bed.bed_number).all()
+    return [
+        {
+            "id": str(b.id),
+            "bed_number": b.bed_number,
+            "ward_name": b.ward_name,
+        }
+        for b in beds
+    ]
     
 @router.post("/medication/{prescription_id}/log/")
 def log_medication(

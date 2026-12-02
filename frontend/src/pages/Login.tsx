@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
-import { Activity, Stethoscope, HeartPulse, UserCheck, ShieldCheck } from "lucide-react";
+import { Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { UserRole } from "@/services/authService";
 
 const Login = () => {
   const { login, register, isAuthenticated, user } = useAuth();
@@ -77,24 +76,6 @@ const Login = () => {
     }
   };
 
-  // Demo fill helper
-  const fillDemoCredentials = (role: UserRole) => {
-    if (role === "doctor") {
-      setEmail("doctor@hospital.com");
-      setPassword("doctor123");
-    } else if (role === "patient") {
-      setEmail("patient@hospital.com");
-      setPassword("patient123");
-    } else if (role === "nurse") {
-      setEmail("nurse@hospital.com");
-      setPassword("nurse123");
-    } else {
-      setEmail("admin@hospital.com");
-      setPassword("admin123");
-    }
-    toast.info(`Pre-filled ${role.toUpperCase()} credentials`);
-  };
-
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50/80 dark:bg-black p-4 sm:p-6">
       <Card className="relative z-10 w-full max-w-md overflow-hidden border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 sm:p-8 shadow-2xl rounded-3xl">
@@ -110,53 +91,8 @@ const Login = () => {
             OptiCare Platform
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Role-Based Clinical & Virtual Ward Hospital System
+            Clinical &amp; Virtual Ward Hospital Management
           </p>
-        </div>
-
-        {/* Demo Quick-Selection Pills */}
-        <div className="mb-6 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800 text-left">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest block mb-2">
-            Quick Demo Login Accounts:
-          </span>
-          <div className="grid grid-cols-2 gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemoCredentials("doctor")}
-              className="h-8 text-xs font-semibold justify-start gap-1.5 rounded-xl border-slate-200"
-            >
-              <Stethoscope className="h-3.5 w-3.5 text-sky-500" /> Doctor
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemoCredentials("nurse")}
-              className="h-8 text-xs font-semibold justify-start gap-1.5 rounded-xl border-slate-200"
-            >
-              <HeartPulse className="h-3.5 w-3.5 text-indigo-500" /> Nurse
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemoCredentials("patient")}
-              className="h-8 text-xs font-semibold justify-start gap-1.5 rounded-xl border-slate-200"
-            >
-              <UserCheck className="h-3.5 w-3.5 text-emerald-500" /> Patient
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemoCredentials("admin")}
-              className="h-8 text-xs font-semibold justify-start gap-1.5 rounded-xl border-slate-200"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-amber-500" /> Admin
-            </Button>
-          </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as any)} className="w-full">
@@ -165,7 +101,7 @@ const Login = () => {
               Sign In
             </TabsTrigger>
             <TabsTrigger value="register" className="rounded-xl font-bold text-xs">
-              Register New
+              Patient Sign Up
             </TabsTrigger>
           </TabsList>
 
